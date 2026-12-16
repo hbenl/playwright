@@ -1,0 +1,84 @@
+name: "Daily: sync & tests BiDi"
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run every day at midnight
+    - cron: '0 0 * * *'
+
+env:
+  FORCE_COLOR: 1
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Sync with upstream
+        env:
+          GH_TOKEN: ${{ secrets.WORKFLOW_SYNC_TOKEN }}
+        run: |
+          gh repo sync ${{ github.repository }} -b main
+
+      - name: Checkout custom branch
+        uses: actions/checkout@v4
+        with:
+          ref: daily-tests-bidi
+          fetch-depth: 0
+
+      - name: Merge main into custom branch
+        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.3
+        with:
+          upstream_sync_repo: ${{ github.repository }}
+          upstream_sync_branch: main
+          target_sync_branch: daily-tests-bidi
+          target_repo_token: ${{ secrets.WORKFLOW_SYNC_TOKEN }}
+
+  test_bidi:
+    name: BiDi
+    needs: sync # Waits for sync to succeed before running tests
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read    # This is required for actions/checkout to succeed
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [bidi-chromium, moz-firefox-nightly]
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: daily-tests-bidi
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 26
+    - run: npm ci
+    - run: npm run build
+    # Needed for video tests
+    - run: npx playwright install ffmpeg
+    - run: npx playwright install --with-deps chromium
+    - if: matrix.channel == 'moz-firefox-nightly'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libavcodec62
+        echo "BIDI_FFPATH=$(npx -y @puppeteer/browsers install firefox@nightly | tail -n1 | sed 's/^[^ ]* *//')" >> "$GITHUB_ENV"
+
+    - name: Run tests
+      run: xvfb-run --auto-servernum --server-args="-screen 0 1280x960x24" -- npm run biditest -- --project=${{ matrix.channel }}*
+
+    - name: Upload csv report to GitHub
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: csv-report-${{ matrix.channel }}
+        path: test-results/report.csv
+        retention-days: 7
+
+    - name: Upload json report to GitHub
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: json-report-${{ matrix.channel }}
+        path: test-results/report.json
+        retention-days: 7
