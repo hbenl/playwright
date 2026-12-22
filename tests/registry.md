@@ -726,6 +726,9 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CC-041` | `library/client-certificates.spec.ts` | browser › persistentContext › should pass with matching certificates |
 | `CC-042` | `library/client-certificates.spec.ts` | browser › should reject self-signed cert of non-matching origin by default |
 | `CC-043` | `library/client-certificates.spec.ts` | browser › should reject request to server with self-signed cert by default |
+| `CC-044` | `library/client-certificates.spec.ts` | browser › should propagate a connection reset during an HTTP/2 session |
+| `CC-045` | `library/client-certificates.spec.ts` | browser › should propagate a connection reset before the HTTP/2 server responds |
+| `CC-046` | `library/client-certificates.spec.ts` | browser › should fail the response after a TLS failure in an established connection |
 
 ### CD — CDP
 
@@ -1252,6 +1255,8 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `CK-220` | `library/page-clock.spec.ts` | while on pause › should keep timers scheduled during load pending when paused |
 | `CK-221` | `library/unit/clock.spec.ts` | runFor › should wait for an in-progress timer after replay pauses the clock |
 | `CK-222` | `library/unit/clock.spec.ts` | stubTimers › should keep EventTarget methods on performance |
+| `CK-223` | `library/page-clock.spec.ts` | while running › should report callback errors while running |
+| `CK-224` | `library/page-clock.spec.ts` | runFor › reports all callback errors to the page |
 
 ### CL — Click
 
@@ -1903,6 +1908,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `EF-027` | `library/browsercontext-expose-function.spec.ts` | should work with CSP |
 | `EF-028` | `library/browsercontext-expose-function.spec.ts` | should call binding from pagehide handler when navigating away |
 | `EF-029` | `page/page-expose-function.spec.ts` | should not crash when the page closes during exposeBinding |
+| `EF-030` | `page/page-expose-function.spec.ts` | should transfer typed arrays |
 
 ### EH — ElementHandle
 
@@ -2278,6 +2284,17 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `EV-136` | `page/page-evaluate-no-stall.spec.ts` | should throw while pending navigation |
 | `EV-137` | `page/page-evaluate-no-stall.spec.ts` | should throw when no main execution context |
 | `EV-138` | `page/page-evaluate.spec.ts` | should pass a deeply nested argument |
+| `EV-139` | `page/page-evaluate.spec.ts` | should transfer Float16Array |
+| `EV-140` | `page/page-evaluate.spec.ts` | should transfer a part of a typed array |
+| `EV-141` | `page/page-evaluate.spec.ts` | should transfer an empty typed array |
+| `EV-142` | `page/page-evaluate.spec.ts` | should return a typed array with its own buffer |
+| `EV-143` | `page/page-evaluate.spec.ts` | should transfer a large typed array |
+| `EV-144` | `page/page-evaluate.spec.ts` | should transfer a typed array of a subclass |
+| `EV-145` | `page/page-evaluate.spec.ts` | should return a typed array from another frame |
+| `EV-146` | `page/page-evaluate.spec.ts` | should return a typed array with redefined properties |
+| `EV-147` | `page/page-evaluate.spec.ts` | should return a typed array over a shared buffer |
+| `EV-148` | `page/page-evaluate.spec.ts` | should transfer typed arrays in a browser without base64 methods |
+| `EV-149` | `page/page-evaluate-handle.spec.ts` | should reject when the page closes before a handle is dispatched |
 
 ### EX — Expect
 
@@ -4511,7 +4528,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `RO-086` | `page/page-request-continue.spec.ts` | continue should delete headers on redirects |
 | `RO-087` | `page/page-request-continue.spec.ts` | propagate headers same origin redirect |
 | `RO-088` | `page/page-request-continue.spec.ts` | propagate headers cross origin |
-| `RO-089` | `page/page-request-continue.spec.ts` | propagate headers cross origin redirect |
+| `RO-089` | `page/page-request-continue.spec.ts` | propagate headers cross origin {redirect, redirect with interception} *(2 copies)* |
 | `RO-090` | `page/page-request-continue.spec.ts` | propagate headers cross origin redirect after interception |
 | `RO-091` | `page/page-request-continue.spec.ts` | continue should pass on 307 cross-origin redirect |
 | `RO-092` | `page/page-request-continue.spec.ts` | should intercept css variable with background url |
@@ -5131,6 +5148,7 @@ subsystem, add a row to the Subsystems table. Then update this file:
 | `ST-031` | `page/page-localstorage.spec.ts` | storage methods are scoped to the current origin |
 | `ST-032` | `page/page-cache-storage.spec.ts` | CacheStorage entry should survive page.reload() |
 | `ST-033` | `library/browsercontext-storage-state.spec.ts` | should read IndexedDB values in the encoding of older versions |
+| `ST-034` | `library/browsercontext-storage-state.spec.ts` | should round-trip typed arrays in IndexedDB |
 
 ### TA — Tap
 
